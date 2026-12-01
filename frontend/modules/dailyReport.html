@@ -1,0 +1,403 @@
+<div class="vertical-layout page_loader" id="dailyreport_new" style="display: none">
+    <!-- Start Containerbar -->
+    <div id="containerbar">
+        <!-- Start Breadcrumbbar -->
+        <div class="breadcrumbbar">
+
+            <div class="row align-items-center row_filter hide-sale-filter report-export-host">
+                <div class="col-auto"><h4 class="page-title daily-report-title"><lang class="lang_salereport">Sales Summary</lang></h4></div>
+                <div class="col-lg-2 col-xl-2 hide-button-action tb_filter" style="display:none;">
+                    <div class="form-control pull-right report-period daterange-style date-align view_dailysale_report_daterange"
+                        id="view_dailysale_report_daterange">
+                        <i class="feather feather icon-calendar"></i>&nbsp;
+                        <span></span>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-xl-6 hide-button-action tb_filter" style="display:none;">
+                    <select class="floating-input select2 load-select-branch display-current-branch"
+                        data-placeholder="Select Branch" name="dailysale_branch_value[]" id="dailysale_branch_value">
+                        <option class="allbranch_name" value=''><lang class="lang_report_all">All</lang></option>
+                    </select>
+                </div>
+                <div class="col-md-1 col-lg-1 hide-button-action" style="display:none;">
+                    <button type="button" class="btn btn-primary-rgba"
+                        onclick="PosnicPro.quickreport.salereportTable();">
+                        <lang class="lang_filter_title">Apply</lang>
+                    </button>
+                </div>
+                <div class="col-lg-1 col-xl-1 tb_widget">
+                    <div class="widgetbar">
+                        <button type="button"
+                            class="btn btn-round btn-primary-rgba click-action-button adjuce_left add_new_tooltip"
+                            data-toggle="tooltip" title="Filter" data-t-title="lang_filter">
+                            <i class="feather icon-filter" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="report-export-bar dropdown">
+                    <button type="button" class="btn btn-secondary-rgba btn-sm report-export-toggle dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Export</button>
+                    <div class="dropdown-menu dropdown-menu-right report-export-options">
+                        <button type="button" disabled class="btn btn-danger-rgba btn-sm" onclick="return PosnicPro.quickreport.dailyReportPdf();"><i class="fa fa-file-pdf-o mr-1" aria-hidden="true"></i>PDF</button>
+                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return PosnicPro.quickreport.exportCsv();"><i class="fa fa-file-text-o mr-1" aria-hidden="true"></i>CSV</button>
+                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return PosnicPro.quickreport.exportXls();"><i class="fa fa-file-excel-o mr-1" aria-hidden="true"></i>Excel</button>
+                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return PosnicPro.quickreport.dailyReportEmail();"><i class="fa fa-envelope-o mr-1" aria-hidden="true"></i>Email</button>
+                        <details class="day-end-print position-relative">
+                            <summary class="btn btn-secondary-rgba btn-sm" onclick="event.stopPropagation()"><i class="fa fa-print mr-1" aria-hidden="true"></i>Print</summary>
+                            <div class="dropdown-menu dropdown-menu-right show">
+                                <button type="button" disabled class="dropdown-item" onclick="return PosnicPro.quickreport.printDailyReport();">Print report</button>
+                                <button type="button" disabled class="dropdown-item" onclick="return PosnicPro.quickreport.printDaySlip();">Day-close slip</button>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        #dailyreport_new .day-end-print > .dropdown-menu { top: 100%; }
+        #dailyreport_new .day-end-print:not([open]) > .dropdown-menu { display: none; }
+        #dailyreport_new .report-export-options > .btn, #dailyreport_new .day-end-print > summary { padding-inline: 6px; }
+        @container report-header (max-width: 620px) {
+            #dailyreport_new .day-end-print[open] > .dropdown-menu { position: static; box-shadow: none; }
+        }
+        #dailyreport_new .meal-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 30px 0; padding: 10px 14px; background: var(--bs-body-bg, #fff); border: 1px solid #dbe3ef; border-radius: 10px; }
+        #dailyreport_new .meal-filter > strong { font-size: 13px; }
+        #dailyreport_new .meal-custom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        #dailyreport_new .meal-custom label { display: flex; align-items: center; gap: 6px; margin: 0; }
+        #dailyreport_new .meal-custom input { width: 130px; height: 36px; padding: 5px 8px; }
+        #dailyreport_new .meal-custom .btn { padding: 6px 12px; min-height: 36px; }
+        #dailyreport_new .meal-help { font-size: 13px; margin: 0; color: #526176; }
+        #dailyreport_new .meal-guidance { margin-left: auto; font-size: 13px; }
+        #dailyreport_new .meal-guidance summary { cursor: pointer; color: #124e96; }
+        #dailyreport_new .meal-guidance[open] { flex-basis: 100%; }
+        #dailyreport_new .meal-guidance[open] .meal-help { margin-top: 6px; }
+        #dailyreport_new #daily-meal-status { flex-basis: 100%; }
+        #dailyreport_new #daily-meal-status:empty { display: none; }
+        @media screen {
+            #dailyreport_new > .contentbar { padding-top: 10px; }
+            #dailyreport_new > .contentbar > .row > .m-t-10 { margin-top: 0 !important; }
+            #dailyreport_new .loader-dailysale-report { padding: 12px; }
+            #dailyreport_new #dailysale-view-line > .card > .card-body { padding: 12px; }
+        }
+        @media(max-width: 600px) {
+            #dailyreport_new .meal-filter { margin: 8px 12px 0; padding: 10px; }
+            #dailyreport_new .meal-filter > strong { flex-basis: 100%; }
+            #dailyreport_new .meal-guidance { margin-left: 0; }
+            #dailyreport_new > .contentbar { padding-left: 12px; padding-right: 12px; }
+        }
+    </style>
+    
+
+    <!-- Start Contentbar -->
+    <div class="contentbar">
+        <!-- Start row -->
+        <div class="row">
+            <div class="col-md-12 col-lg-12 col-xl-12 m-t-10">
+                <div class="card m-b-30">
+                    <div class="card-body loader-dailysale-report">
+                        <!-- <ul class="nav nav-tabs custom-tab-line mb-3" id="defaultTabLine" role="tablist">                            
+                            <li class="nav-item">
+                                <a class="nav-link active report_tab_font custom-daily-sale-nav-menu" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="PosnicPro.quickreport.salereportTable('Daily');"><i class="feather icon-list mr-1"></i>Daily</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="PosnicPro.quickreport.salereportTable('Weekly');"><i class="feather icon-list mr-1"></i>Weekly</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="PosnicPro.quickreport.salereportTable('Monthly');"><i class="feather icon-list mr-1"></i>Monthly</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="PosnicPro.quickreport.salereportTable('Yearly');"><i class="feather icon-list mr-1"></i>Yearly</a>
+                            </li>
+                        </ul> -->
+                        <div class="tab-content" id="defaultTabContentLine">
+                            
+                            <div class="tab-pane fade show active" id="dailysale-view-line" role="tabpanel"
+                                aria-labelledby="dailysale-view-tab-line">
+
+
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row justify-content-center">
+                                            <div class="col-lg-12 col-xl-10">
+                                                <div class="cart-head hide-show-dailyimgreport" style="display: none;">
+                                                    <div class="text-center py-5">
+                                                        <img src="static/images/general/nodata.svg" class="img-fluid mb-3" style="max-height:160px;opacity:0.75;" alt="" loading="lazy" decoding="async">
+                                                        <h5 class="text-muted"><lang class="lang_no_records">No sales records found for this period</lang></h5>
+                                                        <p class="text-muted small mb-3">Quickly switch time period to view your sales records:</p>
+                                                        <div class="btn-group btn-group-sm">
+                                                            <button type="button" class="btn btn-outline-primary" onclick="PosnicPro.quickreport.chooseRange('day')">Today</button>
+                                                            <button type="button" class="btn btn-outline-primary" onclick="PosnicPro.quickreport.chooseRange('yesterday')">Yesterday</button>
+                                                            <button type="button" class="btn btn-outline-primary" onclick="PosnicPro.quickreport.chooseRange('last-7-days')">Last 7 Days</button>
+                                                            <button type="button" class="btn btn-outline-primary" onclick="PosnicPro.quickreport.chooseRange('month')">This Month</button>
+                                                            <button type="button" class="btn btn-outline-primary" onclick="PosnicPro.quickreport.chooseRange('all')">All Time</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="cart-head hide-show-dailyreport">
+
+                                                    <div id="export_daily_report">
+<p id="daily-report-period" class="text-center"></p>
+                                                        <h5 style="display:none;"><lang class="lang_summary">Summary</lang></h5>
+                                                        <table id="dayend_export_summary" data-export-include style="display:none;">
+                                                            <thead><tr><th><lang class="lang_summary">Summary</lang></th><th class="text-right"><lang class="lang_value_title">Value</lang></th></tr></thead>
+                                                            <tbody id="dayend_export_summary_body"></tbody>
+                                                        </table>
+                                                        <!-- From and To on one line, right-aligned, with a modest top
+                                                             gap (was m-t-50 on two stacked tables) so the report fits
+                                                             without scrolling. Span ids are kept for the JS that fills them. -->
+                                                        <table data-export-skip
+                                                            class="col-12 table table-borderless m-sticky-first table-bordered-padding m-t-15"
+                                                            id="daily_report_date_details">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <th class="text-right f-w-3 font-18">
+                                                                        <span><lang class="lang_from_2">From :&nbsp;</lang></span><span id="daily_report_fromdate"></span>
+                                                                        <span><lang class="lang_to_3">&nbsp;&nbsp;&nbsp;&nbsp;To :&nbsp;</lang></span><span id="daily_report_todate"></span>
+                                                                    </th>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                        <table data-export-skip
+                                                            class="col-12 table table-borderless m-sticky-first table-bordered-padding m-b-50"
+                                                            id="daily_report_branch_details">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <th id="" class="f-w-7 font-30 text-left"><lang class="lang_day_end_summary">Day-End Summary</lang></th>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th></th>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th>
+                                                                        <address>
+                                                                            <span class="f-w-3 font-13"
+                                                                                id="daily_report_date"></span></br>
+                                                                            <span class="f-w-6 font-13"
+                                                                                id="daily_report_branchname"></span></br>
+                                                                            <span class="f-w-3 font-13"
+                                                                                id="daily_report_branchaddress"></span></br>
+                                                                            <span class="f-w-3 font-13"
+                                                                                id="daily_report_branchphone"></span></br>
+                                                                            <span class="f-w-3 font-13"
+                                                                                id="daily_report_branchemail"></span>
+                                                                        </address>
+                                                                    </th>
+                                                                </tr>
+                                                                <tr style="border-style:hidden !important;">
+                                                                    <th style="border-style:hidden !important;"></th>
+                                                                </tr>
+                                                                <tr style="border-style:hidden !important;">
+                                                                    <th style="border-style:hidden !important;"></th>
+                                                                </tr>
+                                                                <tr style="border-style:hidden !important;">
+                                                                    <th style="border-style:hidden !important;"></th>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+
+                                                        <h5 class="f-w-6 m-t-30 m-b-20"><lang class="lang_itemdetail_title">Items</lang></h5>
+                                                        <div class="table-responsive">
+                                                            <table class="table table-bordered table-bordered-padding"
+                                                                cellspacing="0" width="100%"
+                                                                id="daily_report_product_details">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <td class="f-w-6 font-13 text-center"
+                                                                            width="5%"><lang class="lang_s_no">S.No</lang></td>
+                                                                        <td class="f-w-6 font-13 text-left" width="30%">
+                                                                            <lang class="lang_description_title">Description</lang></td>
+                                                                        <td class="f-w-6 font-13 text-left" width="10%">
+                                                                            <lang class="lang_sku_title">SKU</lang></td>
+                                                                        <td class="f-w-6 font-13 text-center"
+                                                                            width="5%"><lang class="lang_qty_title">Qty</lang></td>
+                                                                        <td class="f-w-6 font-13 text-center"
+                                                                            width="10%"><lang class="lang_price_title">Price</lang></td>
+                                                                        <td class="f-w-6 font-13 text-center"
+                                                                            width="10%"><lang class="lang_additional_discount">Additional Discount</lang></td>
+                                                                        <td class="f-w-6 font-13 text-center"
+                                                                            width="10%"><lang class="lang_module_tax">Tax</lang></td>
+                                                                        <td class="f-w-6 font-13 text-center"
+                                                                            width="10%"><lang class="lang_total_title">Total</lang></td>
+                                                                        <!-- <td class="f-w-6 font-13 text-center" width="10%">Profit</td> -->
+                                                                    <td class="f-w-6 font-13 text-right"><lang class="lang_closing_stock">Closing stock</lang></td></tr>
+                                                                </thead>
+                                                                <tbody>
+
+                                                                </tbody>
+
+                                                                <tfoot>
+                                                                    <tr>
+                                                                        <td></td>
+                                                                        <td class="font-13 text-center f-w-6"
+                                                                            style="border-left-style:hidden !important;">
+                                                                            <lang class="lang_total_title">Total</lang></td>
+                                                                        <td class="font-12 text-left"> </td>
+                                                                        <td class="font-12 text-center"><b><span
+                                                                                    class="daily_report_qty_price"></span></b>
+                                                                        </td>
+                                                                        <td class="font-12 text-right"><b><span
+                                                                                    class="display-currency"></span>&nbsp;<span
+                                                                                    class="daily_report_product_price"></span></b>
+                                                                        </td>
+                                                                        <td class="font-12 text-right"> </td>
+                                                                        <td class="font-12 text-right"> </td>
+                                                                        <td class="font-12 text-right"><b><span
+                                                                                    class="display-currency"></span>&nbsp;<span
+                                                                                    class="daily_report_product_total"></span></b>
+                                                                        </td>
+                                                                        <!-- <td class="font-12 text-right"><b><span class="display-currency"></span>&nbsp;<span class="daily_report_product_profit"></span></b></td> -->
+                                                                    <td></td></tr>
+                                                                </tfoot>
+                                                            </table>
+                                                        </div>
+                                                        <h5 class="f-w-6 m-t-50 m-b-20" id="extra_discount_heading"><lang class="lang_additional_discount">Additional Discount</lang></h5>
+                                                        <div class="row m-t-20">
+                                                            <div class="col-sm-12 m-b-20">
+                                                                <table class="table table-bordered"
+                                                                    id="daily_report_extra_discount_details">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <td class="f-w-6 font-13 text-center"
+                                                                                width="75%"><lang class="lang_additional_discount">Additional Discount</lang></td>
+                                                                            <td class="f-w-6 font-13 text-center"
+                                                                                width="25%"><lang class="lang_amount_title">Amount</lang></td>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                    </tbody>
+                                                                    <tfoot>
+                                                                        <tr>
+                                                                            <th class="text-center">
+                                                                                <lang class="lang_total_title">Total</lang> </th>
+                                                                            <td class="text-right"><b><span
+                                                                                        class="display-currency"></span>&nbsp;<span
+                                                                                        class="daily_report_extra_discount_total"></span></b>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tfoot>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        <h5 class="f-w-6 m-t-50 m-b-20" id="tender_type_heading"><lang class="lang_tender_type">Tender Type</lang></h5>
+                                                        <div class="row m-t-20">
+                                                            <div class="col-sm-12 m-b-20">
+                                                                <table class="table table-bordered"
+                                                                    id="daily_report_tender_details">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <td class="f-w-6 font-13 text-center"
+                                                                                width="5%"><lang class="lang_s_no">S.No</lang></td>
+                                                                            <td class="f-w-6 font-13 text-left"
+                                                                                width="75%"><lang class="lang_tender_type">Tender Type</lang></td>
+                                                                            <td class="f-w-6 font-13 text-center"
+                                                                                width="20%"><lang class="lang_amount_title">Amount</lang></td>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+
+                                                                    </tbody>
+                                                                    <tfoot>
+                                                                        <tr>
+                                                                            <th></th>
+                                                                            <th class="text-center"
+                                                                                style="border-left-style:hidden !important;">
+                                                                                <lang class="lang_total_title">Total</lang> </th>
+                                                                            <td class="text-right"><b><span
+                                                                                        class="display-currency"></span>&nbsp;<span
+                                                                                        class="daily_report_product_tender_total"></span></b>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tfoot>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        <h5 class="f-w-6 m-t-50 m-b-20" id="tax_type_heading"><lang class="lang_tax_type">Tax Type</lang></h5>
+                                                        <div class="row m-t-20">
+                                                            <div class="col-sm-12 m-b-20">
+                                                                <table class="table table-bordered"
+                                                                    id="daily_report_tax_details">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <td class="f-w-6 font-13 text-center"
+                                                                                width="5%"><lang class="lang_s_no">S.No</lang></td>
+                                                                            <td class="f-w-6 font-13 text-left"
+                                                                                width="75%"><lang class="lang_tax_type">Tax Type</lang></td>
+                                                                            <td class="f-w-6 font-13 text-center"
+                                                                                width="20%"><lang class="lang_amount_title">Amount</lang></td>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+
+                                                                    </tbody>
+                                                                    <tfoot>
+                                                                        <tr>
+                                                                            <th></th>
+                                                                            <th class="text-center"
+                                                                                style="border-left-style:hidden !important;">
+                                                                                <lang class="lang_total_title">Total</lang></th>
+                                                                            <td class="text-right"><b><span
+                                                                                        class="display-currency"></span>&nbsp;<span
+                                                                                        class="daily_report_product_tax_total"></span></b>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tfoot>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        
+
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End col -->
+        </div>
+    </div>
+</div>
+
+
+<!-- start mail modal -->
+<div class="modal fade close_on_esc" id="to_email_modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><lang class="lang_email_address">Email Address</lang></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" data-t-aria-label="lang_close_title">
+                    <span aria-hidden="true"><lang class="lang_text">&times;</lang></span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="to_email_form" method="POST">
+                    <div class="form-row">
+                        <div class="form-group col-md-12">
+                            <label for="to_email_value"> <lang class="lang_to_email_address">To email address</lang> <span class="text-danger">*</span></label>
+                            <input id="to_email_value" type="email" maxlength="250" name="to_email_value"
+                                class="form-control border-control" required="">
+                        </div>
+                    </div>
+                    <div class="form-row pull-right">
+                        <div class="form-group col-md-12">
+                            <button type="button" class="btn btn-outline-danger" data-dismiss="modal">
+                                <lang class="lang_close_title"> <i class="feather icon-x-circle mr-2"></i>Close </lang>
+                            </button>
+                            <button type="submit" class="btn btn-outline-primary"><i class="feather icon-send mr-2"></i>
+                                <lang class="lang_yes_title"> Proceed </lang>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end mail modal -->

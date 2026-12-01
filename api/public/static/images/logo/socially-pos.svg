@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 40" width="216" height="40">
+  <defs>
+    <linearGradient id="spGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#304ffe"/>
+      <stop offset="100%" stop-color="#506fe4"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="3" width="34" height="34" rx="9" fill="url(#spGrad)"/>
+  <text x="17" y="21" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="900" font-size="15" letter-spacing="-0.6">SP</text>
+  <text x="44" y="26.5" fill="#1e293b" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="800" font-size="21" letter-spacing="-0.4">Socially <tspan fill="#304ffe">POS</tspan></text>
+</svg>

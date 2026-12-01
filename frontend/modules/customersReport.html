@@ -1,0 +1,245 @@
+<div class="vertical-layout page_loader" id="customerreport_new" style="display: none">    
+    <!-- Start Containerbar -->
+    <div id="containerbar">
+        <!-- Start Breadcrumbbar -->
+        <div class="breadcrumbbar crumbbar_padding">
+            <div class="row align-items-center row_filter">
+                <div class="col-lg-2 col-xl-2">
+                    <h4 class="page-title break_title"><lang class="lang_customerreport">Customer Reports</lang></h4>
+                </div>               
+                                  
+                <div class="col-lg-3 col-xl-2 hide-button-action tb_filter" id="customerreport_daterange" style="display:none;">
+                    <div class="form-control pull-right daterange-timepicker-all report-period daterange-style date-align view_customer_report_daterange" id="view_customer_report_daterange">
+                        <i class="feather icon-calendarfeather icon-calendar"></i>&nbsp;
+                        <span></span>
+                    </div>
+                </div>
+                <div id="customer-report-search" class="lf-quick">
+                    <button type="button" class="customer-report-toggle" aria-controls="customer-report-filters"></button>
+                </div>
+                <dialog id="customer-report-filters" class="lf-dialog lf-report-dialog" aria-label="Filter customers">
+                    <div class="tb_filter">
+                        <label for="view_customer_report_input" data-t="lang_customer">Customer</label>
+                        <input type="search" class="form-control lf-q" aria-label="Search customers" placeholder="Search customers" id="view_customer_report_input">
+                        <input type="hidden" class="customers_input_id">
+                    </div>
+                    <div class="tb_filter">
+                        <label for="customer_branch_value">Branch</label>
+                        <select class="floating-input select2 load-branch display-current-branch customer_branch_value" multiple="multiple"
+                                data-placeholder="Select Branch" name="customer_branch_value[]" id="customer_branch_value">
+                            <option class="allbranch_name" value=""><lang class="lang_report_all">All</lang></option>
+                        </select>
+                    </div>
+                </dialog>
+                <button hidden type="button" id="change_customer_view" data-id="tableView" onclick="PosnicPro.customerroot.viewPage(this);"><span class="lang_filter_title">Apply</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Contentbar -->
+    <div class="contentbar">
+        <!-- Start row -->
+        <div class="row"> 
+            <div class="col-md-12 col-lg-12 col-xl-12">
+                <div class="card m-b-30">
+                    <div class="card-body">
+                        <ul class="nav nav-tabs custom-tab-line mb-3" id="defaultTabLine" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active report_tab_font" id="customer-tab-line" data-toggle="tab" href="#customer-line" role="tab" aria-controls="customer-line" aria-selected="true" onClick="PosnicPro.customerreport.customerTableTabClick();"><i class="feather icon-users mr-1"></i><lang class="lang_pending_customer_detail">Customer Details </lang></a>
+                            </li>
+                            
+                            <li class="nav-item">
+                                <a class="nav-link report_tab_font" id="customer-outstanding-tab-line" data-toggle="tab" href="#customer-outstanding-line" role="tab" aria-controls="customer-outstanding-line" aria-selected="false" onClick="PosnicPro.customeroutstandingreport.customeroutstandingTableTabClick();"><i class="feather icon-clock mr-1"></i><lang class="lang_graphicalcustomer_title">Outstanding Customers</lang></a>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="defaultTabContentLine">
+                            <div id="customer_upgrade" class="text-center mt-4">
+                                <p class="font-weight-bold"><lang class="lang_you_re_currently_on_the_free_plan_upgrade">You're currently on the Free Plan. Upgrade to Premium for full access to all features.</lang></p>
+                                <a href="javascript:void(0)" onclick="return PosnicPro.users.accountGoToWebsiteURL(this);" class="btn btn-primary"><lang class="lang_upgrade_to_premium">Upgrade to Premium</lang></a>
+                            </div>
+                            <div class="tab-pane fade show active" id="customer-line" role="tabpanel" aria-labelledby="customer-tab-line">
+                                <!-- start table -->
+                                
+                                <div class="card-body card-box no-padding loader-customer-report">
+                                    <!-- Start table -->
+                                    <div class="table-responsive">
+                                        <table id="view_customerreport" class="table table-borderless m-sticky-first" cellspacing="0"
+                                               width="100%">
+                                            <div class="col-sm-6 col-md-12 col-lg-12" id="reportcustomer_img_hide" style="display:none;">
+                                                <img src="static/images/general/nodata.svg" class="img-fluid" style="opacity: 0.6;width: 100%;height: 250px;" alt="" loading="lazy" decoding="async">
+                                            </div>
+                                            <div class="reportcustomer_norecord col-sm-6 col-md-12 col-lg-12" style="display:none;">
+                                            </div>
+                                            <thead class="report-thead-tfoot table-header reportcustomer_header"></thead>
+                                            <tbody class="report-thead-tfoot table-body reportcustomer_header"></tbody>
+                                        </table>
+                                    </div>
+                                    <!-- End table -->
+                                </div>
+
+                                <!-- start pagination -->
+                                <div class="card m-b-30 reportcustomer_header">
+                                    <div class="card-body ecommerce-pagination">
+                                        <div class="row align-items-center">
+                                            <div class="col-8">
+                                                <div class="hint-text"><label class="d-inline-flex align-items-center mr-2 mb-0">Rows <select class="form-control form-control-sm w-auto ml-1 select_page" id="view_customerreport_per_page" data-id="customerreport" onChange="PosnicPro.setPerPage(this, 'Table');" aria-label="View customerreport per page">
+                                            <option value="5" selected>5</option>
+                                            <option value="10">10</option>
+                                            <option value="25">25</option>
+                                            <option value="50">50</option>
+                                            <option value="100">100</option>
+                                        </select></label>
+                                                    <lang class="lang_showing">Showing</lang> 
+                                                    <b><span id="view_customerreport_page_total"></span></b> 
+                                                    <lang class="lang_to">to</lang> 
+                                                    <b><span id="view_customerreport_page_perpage_total"></span></b> 
+                                                    <lang class="lang_of">of</lang> 
+                                                    <b><span id="view_customerreport_total"></span></b>
+                                                    <lang class="lang_entries">entries</lang> 
+                                                    <span class="showing-hide-show-customerreport" style="display:none;"> &nbsp;&nbsp;&nbsp;&nbsp; 
+                                                        <span class="showing-value-customerreport text-dark"> 0 </span><lang class="lang_rows_selected">&nbsp;
+                                                        rows selected</lang>  
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <nav aria-label="Page navigation example" data-t-aria-label="lang_page_navigation_example">
+                                                    <ul class="pagination mb-0">
+                                                        <button class="btn previous page-item text-dark-gradient f-w-7" data-id="customerreport" onclick="PosnicPro.previousPage(this, 'Table')" aria-label="Previous page" data-t-aria-label="lang_previous_page"> <i class="fa fa-angle-left font-20"></i> </button>
+                                                        <button class="btn next page-item text-dark-gradient f-w-7" data-id="customerreport" onclick="PosnicPro.nextPage(this, 'Table')" aria-label="Next page" data-t-aria-label="lang_next_page"> <i class="fa fa-angle-right font-20"></i> </button>
+                                                    </ul>
+                                                </nav>
+                                            </div>
+                                        </div>                                
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="tab-pane fade" id="customer-outstanding-line" role="tabpanel" aria-labelledby="customer-outstanding-tab-line">
+                                <!-- start table -->
+                                <div class="row">
+                                    <div class="col-xs-12 col-sm-3 col-lg-3 col-md-12">
+                                        <div class="portlet light slider-portlet-vh">
+                                            <div class="portlet-body">
+                                                <div class="row">
+                                                    <div class="col-lg-12 col-xl-12">
+                                                        <div class="card bg-secondary-rgba m-b-30">
+                                                            <div class="card-body">
+                                                                <div class="row align-items-center">
+                                                                    <div class="col-12 text-center">
+                                                                        <h5 class="card-title text-primary mb-1 font-16">
+                                                                            <lang class="lang_overall_due">Overall Due</lang>
+                                                                        </h5>
+                                                                    </div>
+                                                                    <div class="col-12 text-center">
+                                                                        <span class="sign display-currency"></span>&nbsp;<span
+                                                                            class="customer_outstanding_overalldue font-18">0.00</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="card bg-secondary-rgba m-b-30">
+                                                            <div class="card-body">
+                                                                <div class="row align-items-center">
+                                                                    <div class="col-12 text-center">
+                                                                        <h5 class="card-title text-primary mb-1 font-16">
+                                                                            <lang class="lang_sales_pending">Sales Pending
+                                                                            </lang>
+                                                                        </h5>
+                                                                    </div>
+                                                                    <div class="col-12 text-center">
+                                                                        <span class="sign display-currency"></span>&nbsp;<span
+                                                                            class="customer_outstanding_salepending font-18">0.00</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-12 col-sm-9 col-md-12 col-lg-9">
+                                        <div class="portlet light slider-portlet-vh">
+                                            <div class="portlet-title margin-bottom-0">
+                                                <div class="caption caption-basic font-green-meadow">
+                                                    <span class="caption-subject bold uppercase"><lang class="lang_outstanding_customer_history">Outstanding Customer History</lang></span>
+                                                </div>
+                                                <div class="actions">
+                                                    <div class="inline-block text-left">
+                                                        <div class="form-md-line-input form-md-floating-label custom-select2-ui">
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="portlet-body padding-top-0">
+
+                                                
+                                                <div class="card-body card-box no-padding loader-customer-report">
+                                                    <!-- Start table -->
+                                                    <div class="table-responsive">
+                                                        <table id="view_customeroutstandingreport" class="table table-borderless m-sticky-first" cellspacing="0"
+                                                               width="100%">
+                                                            <div class="col-sm-6 col-md-12 col-lg-12" id="reportcustomeroutstanding_img_hide" style="display:none;">
+                                                                <img src="static/images/general/nodata.svg" class="img-fluid" style="opacity: 0.6;width: 100%;height: 250px;" alt="" loading="lazy" decoding="async">
+                                                            </div>
+                                                            <div class="reportcustomeroutstanding_norecord col-sm-6 col-md-12 col-lg-12" style="display:none;">
+                                                            </div>
+                                                            <thead class="report-thead-tfoot table-header reportcustomeroutstanding_header"></thead>
+                                                            <tbody class="report-thead-tfoot table-body reportcustomeroutstanding_header"></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <!-- End table -->
+                                                </div>
+
+                                                <!-- start pagination -->
+                                                <div class="card m-b-30 reportcustomeroutstanding_header">
+                                                    <div class="card-body ecommerce-pagination">
+                                                        <div class="row align-items-center">
+                                                            <div class="col-8">
+                                                                <div class="hint-text"><label class="d-inline-flex align-items-center mr-2 mb-0">Rows <select class="form-control form-control-sm w-auto ml-1 select_page" id="view_customeroutstandingreport_per_page" data-id="customeroutstandingreport" onChange="PosnicPro.setPerPage(this, 'Table');" aria-label="View customeroutstandingreport per page">
+                                                            <option value="5" selected>5</option>
+                                                            <option value="10">10</option>
+                                                            <option value="25">25</option>
+                                                            <option value="50">50</option>
+                                                            <option value="100">100</option>
+                                                        </select></label>
+                                                                    <lang class="lang_showing">Showing</lang> 
+                                                                    <b><span id="view_customeroutstandingreport_page_total"></span></b> 
+                                                                    <lang class="lang_to">to</lang> 
+                                                                    <b><span id="view_customeroutstandingreport_page_perpage_total"></span></b> 
+                                                                    <lang class="lang_of">of</lang> 
+                                                                    <b><span id="view_customeroutstandingreport_total"></span></b>
+                                                                    <lang class="lang_entries">entries</lang> 
+                                                                    <span class="showing-hide-show-customeroutstandingreport" style="display:none;"> &nbsp;&nbsp;&nbsp;&nbsp; 
+                                                                        <span class="showing-value-customeroutstandingreport text-dark"> 0 </span><lang class="lang_rows_selected">&nbsp;
+                                                                        rows selected</lang>  
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-4">
+                                                                <nav aria-label="Page navigation example" data-t-aria-label="lang_page_navigation_example">
+                                                                    <ul class="pagination mb-0">
+                                                                        <button class="btn previous page-item text-dark-gradient f-w-7" data-id="customeroutstandingreport" onclick="PosnicPro.previousPage(this, 'Table')" aria-label="Previous page" data-t-aria-label="lang_previous_page"> <i class="fa fa-angle-left font-20"></i> </button>
+                                                                        <button class="btn next page-item text-dark-gradient f-w-7" data-id="customeroutstandingreport" onclick="PosnicPro.nextPage(this, 'Table')" aria-label="Next page" data-t-aria-label="lang_next_page"> <i class="fa fa-angle-right font-20"></i> </button>
+                                                                    </ul>
+                                                                </nav>
+                                                            </div>
+                                                        </div>                                
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End col -->
+        </div>
+    </div>    
+</div>
